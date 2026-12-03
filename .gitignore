@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 运行日志 / 诊断输出
+app_out.log
+app_err.log
+tools/_*.txt
+*.bmp
+
+# 本地虚拟环境
+.venv/
+venv/
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
