@@ -93,7 +93,15 @@ python tools/key_test.py       # 演示密钥广播 / 清零组帧
 
 ## 界面截图
 
-仓库未附带界面截图；在演示模式下运行 `python tools/ui_smoke.py` 即可逐页生成截图到 `docs/` 目录。
+| 页面 | 截图 |
+|---|---|
+| 功能开关 | ![功能开关](docs/ui_switch.png) |
+| 系统信息 | ![系统信息](docs/ui_info.png) |
+| 实时数据 | ![实时数据](docs/ui_live.png) |
+| 报文日志 | ![报文日志](docs/ui_log.png) |
+| 连接与设备 | ![连接与设备](docs/ui_conn.png) |
+
+截图由演示模式运行 `python tools/ui_smoke.py` 生成，全部为虚构演示数据。
 
 ## 数据说明
 
