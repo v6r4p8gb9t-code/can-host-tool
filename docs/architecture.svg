@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1320" viewBox="0 0 1600 1320" role="img" aria-labelledby="title desc">
+<title id="title">CAN Host Tool 软件架构图</title>
+<desc id="desc">基于公开仓库源码整理的 CAN Host Tool 分层架构，展示 Tkinter 界面、收发线程、队列、协议模型、DBC 解析、解码、组帧、日志和设备后端。</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101c2c"/><stop offset="1" stop-color="#1b3244"/></linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243f54"/><stop offset="1" stop-color="#1a3144"/></linearGradient>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#bde878"/></marker>
+  <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#6fd6c8"/></marker>
+  <style>
+    .h1{font:700 38px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#f2f6f8}
+    .sub{font:16px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#a8bdc9;letter-spacing:1px}
+    .layer{font:700 17px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#c8ed8e;letter-spacing:1px}
+    .head{font:700 21px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#f1f6f8}
+    .body{font:16px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#d0dce3}
+    .small{font:14px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#9eb2bf}
+    .code{font:14px Consolas,monospace;fill:#8de2d5}
+    .note{font:15px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#f1d39b}
+    .card{fill:url(#card);stroke:#3b596e;stroke-width:1.5}
+    .line{stroke:#bde878;stroke-width:3;fill:none;marker-end:url(#arr)}
+    .line2{stroke:#6fd6c8;stroke-width:2.5;fill:none;marker-end:url(#arr2)}
+  </style>
+</defs>
+<rect width="1600" height="1320" rx="28" fill="url(#bg)"/>
+<text x="64" y="76" class="h1">CAN Host Tool · 软件架构</text>
+<text x="66" y="111" class="sub">SOURCE-CODE-BASED VIEW  /  PYTHON · TKINTER · ctypes · DBC</text>
+<line x1="64" y1="138" x2="1536" y2="138" stroke="#425d70"/>
+
+<text x="66" y="180" class="layer">01 · 交互层 / UI</text>
+<rect x="64" y="200" width="1472" height="112" rx="16" class="card"/>
+<text x="92" y="239" class="head">app.py · App（Tkinter 主窗口）</text>
+<text x="92" y="273" class="body">连接与设备　|　功能开关　|　系统信息　|　实时数据　|　报文日志　|　手工发送　|　OTA 页面（仅预览）</text>
+<text x="92" y="296" class="small">处理用户事件、页面状态、数据刷新与交互反馈；不在 UI 主线程中直接轮询 CAN 硬件。</text>
+
+<text x="66" y="365" class="layer">02 · 收发调度与数据缓冲 / I/O &amp; CONCURRENCY</text>
+<rect x="64" y="388" width="460" height="174" rx="16" class="card"/>
+<text x="88" y="427" class="head">drivers.py · 真实设备后端</text>
+<text x="88" y="462" class="body">ZlgZcanBackend · ZLGCan.dll</text>
+<text x="88" y="490" class="body">ZlgVciBackend · ControlCAN.dll</text>
+<text x="88" y="526" class="small">ctypes 封装设备打开、通道初始化、收发与关闭</text>
+
+<rect x="570" y="388" width="460" height="174" rx="16" class="card"/>
+<text x="594" y="427" class="head">Receiver · 后台接收线程</text>
+<text x="594" y="462" class="body">周期调用 backend.read()</text>
+<text x="594" y="490" class="body">将收到的 Frame 放入 queue.Queue</text>
+<text x="594" y="526" class="small">daemon 线程与 Tkinter UI 主线程解耦</text>
+
+<rect x="1076" y="388" width="460" height="174" rx="16" class="card"/>
+<text x="1100" y="427" class="head">ReplayPlayer · 模拟与日志回放</text>
+<text x="1100" y="462" class="body">内置合成演示帧 / 导入日志帧</text>
+<text x="1100" y="490" class="body">按时间戳回放并写入同一接收队列</text>
+<text x="1100" y="526" class="small">无真实 USB-CAN 硬件时可验证界面与解码链路</text>
+
+<path d="M524 475 H560" class="line2"/>
+<path d="M1030 475 H1066" class="line2"/>
+<rect x="330" y="592" width="940" height="90" rx="16" fill="#173c4b" stroke="#6fd6c8" stroke-width="2"/>
+<text x="370" y="630" class="head">queue.Queue · 统一 Frame 缓冲</text>
+<text x="370" y="658" class="small">Frame 包含 CAN ID、Data、DLC、时间戳、方向与通道；App.pump() 通过 Tk after(60 ms) 消费队列，每轮最多处理 400 帧</text>
+<path d="M800 562 V582" class="line2"/>
+<path d="M1306 562 V575 H1250 V630 H1280" class="line2"/>
+<path d="M330 630 H285 V475 H270" fill="none" stroke="#6fd6c8" stroke-width="2" stroke-dasharray="7 7"/>
+<text x="66" y="726" class="layer">03 · 协议建模、解码与组帧 / PROTOCOL &amp; DATA</text>
+
+<rect x="64" y="750" width="330" height="198" rx="16" class="card"/>
+<text x="88" y="789" class="head">protocol/</text>
+<text x="88" y="825" class="body">protocol.json</text>
+<text x="88" y="856" class="small">公开演示协议配置</text>
+<text x="88" y="887" class="body">Message / Signal 模型</text>
+<text x="88" y="918" class="small">节点、命令、位段、比例系数、枚举</text>
+
+<rect x="424" y="750" width="330" height="198" rx="16" class="card"/>
+<text x="448" y="789" class="head">dbc.py · DBC 解析</text>
+<text x="448" y="825" class="body">BO_ / SG_ / VAL_</text>
+<text x="448" y="856" class="body">VAL_TABLE_ / CM_</text>
+<text x="448" y="887" class="small">Motorola / Intel、符号位、系数、偏移</text>
+<text x="448" y="918" class="small">解析结果转换为统一协议数据结构</text>
+
+<rect x="784" y="750" width="330" height="198" rx="16" class="card"/>
+<text x="808" y="789" class="head">decoder.py · 接收解码</text>
+<text x="808" y="825" class="body">29 位扩展 ID 拆解</text>
+<text x="808" y="856" class="body">按位序提取信号原始值</text>
+<text x="808" y="887" class="small">原始值 → 物理值、单位、枚举 / bitmap</text>
+<text x="808" y="918" class="small">无效值识别与字段摘要</text>
+
+<rect x="1144" y="750" width="392" height="198" rx="16" class="card"/>
+<text x="1168" y="789" class="head">write.py · 发送组帧</text>
+<text x="1168" y="825" class="body">物理值 → 原始值</text>
+<text x="1168" y="856" class="body">按 Intel / Motorola 位序写入字段</text>
+<text x="1168" y="887" class="small">生成 29 位 CAN ID 与 8 字节负载</text>
+<text x="1168" y="918" class="small">点对点读帧 / 写帧构造</text>
+<path d="M394 849 H414" class="line2"/>
+<path d="M754 849 H774" class="line2"/>
+<path d="M1114 849 H1134" class="line2"/>
+
+<rect x="64" y="975" width="720" height="142" rx="16" class="card"/>
+<text x="88" y="1014" class="head">logs.py · 日志导入 / 导出</text>
+<text x="88" y="1048" class="body">导入 XLSX / CSV / TXT → 提取 CAN ID、数据字节与时间戳 → Frame 列表</text>
+<text x="88" y="1080" class="body">导出 CSV；导入历史日志由 ReplayPlayer 回放并复用同一解码链路</text>
+
+<rect x="816" y="975" width="720" height="142" rx="16" class="card"/>
+<text x="840" y="1014" class="head">GUI 数据流</text>
+<text x="840" y="1048" class="body">RX：queue.Queue → App.pump() → decoder.decode() → 实时数据 / 日志视图</text>
+<text x="840" y="1080" class="body">TX：用户操作 → write.py → backend.send() → 设备驱动</text>
+
+<text x="66" y="1160" class="layer">04 · 设备与功能边界 / IMPLEMENTATION SCOPE</text>
+<rect x="64" y="1180" width="1472" height="94" rx="16" fill="#3a3027" stroke="#c49b65" stroke-width="1.5"/>
+<text x="92" y="1217" class="note">当前公开版按经典 CAN（CAN 2.0B）实现，数据负载最多 8 字节；尚未实现 CAN FD 64 字节帧收发。</text>
+<text x="92" y="1248" class="note">OTA 页面仅为界面预览，不执行真实固件刷写；公开协议与示例日志均为虚构合成数据，不对应真实产品。</text>
+<text x="64" y="1302" class="small">Architecture inferred from the public source tree. Module boundaries show code responsibilities, not a formal safety-certified system design.</text>
+</svg>

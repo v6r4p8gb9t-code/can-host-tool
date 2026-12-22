@@ -14,6 +14,7 @@
 | 报文日志 | 按 CAN ID 合并，表内只放地址码 / 控制码 / 命令·子命令 / 最新数据 / 次数；双击行弹出逐字段解释（信号中文名、位段、原始值、物理值、枚举） |
 | 连接与设备 | 手动填写 8 位 hex 帧 ID + 数据即可发送，可设置周期发送；自动检测 DLL 与 Python 位宽是否匹配 |
 | 手工发送 | 按 29 位 ID 规则自由组帧，调试协议外命令 |
+| OTA | 当前为界面预览，不执行真实固件刷写 |
 
 ## 29 位 ID 规则
 
@@ -58,7 +59,7 @@ id = (源地址 << 24) | (目标地址 << 19) | (控制码 << 16) | (命令码 <
 
 演示密钥为 7 字节，固定演示值 ASCII `"DEMOKEY"`（`44 45 4D 4F 4B 45 59`），清零帧数据全 `00`；SN 为 8 字节 ASCII 演示值（如 `"DEMO0001"`）。
 
-协议库以 `protocol/protocol.json` 提供，结构通用、可替换为你自己的协议表；程序也保留了通用 `.dbc` 解析能力，可在连接页载入自己的 `.dbc` 文件重建界面。
+协议库以 `protocol/protocol.json` 提供，结构通用、可替换为你自己的协议表；程序也提供项目所需常用语法的 `.dbc` 解析实现，可在连接页载入外部 `.dbc` 文件并重建界面；该解析器不承诺覆盖全部 DBC 扩展语法。
 
 ## 运行方式
 
@@ -76,7 +77,7 @@ run.bat
 can_host/     应用代码（界面 / 协议模型 / 解码 / 驱动 / 组帧 / 日志 / dbc 解析）
 protocol/     演示协议 protocol.json（可替换为自己的协议表或 .dbc）
 tools/        selftest.py · func_test.py · flash_test.py · key_test.py · ui_smoke.py · make_demo_log.py
-docs/         界面截图与说明文档
+docs/         界面截图、架构图与说明文档
 demo/         演示模式示例日志
 ```
 
@@ -102,6 +103,37 @@ python tools/key_test.py       # 演示密钥广播 / 清零组帧
 | 连接与设备 | ![连接与设备](docs/ui_conn.png) |
 
 截图由演示模式运行 `python tools/ui_smoke.py` 生成，全部为虚构演示数据。
+
+
+## 软件架构与数据流
+
+本项目按职责拆分为 Tkinter 应用层、设备 I/O 与线程调度层、协议建模/解析层、日志处理层和 USB-CAN 设备后端。
+
+- **架构图：** [docs/architecture.svg](docs/architecture.svg)
+- **模块职责与主要数据流：** [docs/architecture.md](docs/architecture.md)
+
+主要 RX 数据路径：
+
+`ZLG / VCI 后端 → Receiver 后台线程 → queue.Queue → App.pump() → decoder.decode() → 实时视图 / 日志`
+
+主要 TX 数据路径：
+
+`用户操作 → write.py 组帧 → 当前设备后端 send() → USB-CAN`
+
+日志导入后会转换为 Frame，通过 ReplayPlayer 复用接收队列与解码链路。
+
+## 当前实现范围与边界
+
+为避免将规划能力误认为已实现功能，当前公开版范围说明如下：
+
+- **经典 CAN：** 当前收发数据路径按最多 8 字节数据负载实现；尚未实现 CAN FD 64 字节数据帧收发。部分 CAN FD 设备型号出现在驱动设备列表中，不代表 CAN FD 帧收发能力已经完成。
+- **OTA：** 界面包含 OTA 预览页，但不执行真实固件刷写；当前没有实现 Bootloader 刷写时序。
+- **DBC：** 当前解析器覆盖项目实现的常用 BO_、SG_、VAL_、VAL_TABLE_、CM_ 和 GenMsgCycleTime 等定义，不应理解为完整支持全部 DBC 扩展语法。
+- **测试：** 仓库中的自检脚本主要覆盖离线协议解码、组帧、模拟数据与 GUI 流程，不等同于真实车辆环境的硬件压力测试。
+
+## 公开演示与数据安全
+
+本仓库使用 DEMO-EV 合成协议、虚构信号数值和离线示例日志。公开录屏请使用「模拟演示」模式，不要上传企业内部 DBC、BLF、ASC、真实抓包、密钥、SN、固件文件或未获授权的屏幕内容。
 
 ## 数据说明
 
