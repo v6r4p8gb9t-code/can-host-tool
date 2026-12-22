@@ -111,7 +111,6 @@ python tools/key_test.py       # 演示密钥广播 / 清零组帧
 
 - **架构图：** [docs/architecture.svg](docs/architecture.svg)
 - **模块职责与主要数据流：** [docs/architecture.md](docs/architecture.md)
-- **个人作品集录屏指南：** [docs/portfolio-demo-guide.md](docs/portfolio-demo-guide.md)
 
 主要 RX 数据路径：
 
